@@ -23,8 +23,8 @@
       radial-gradient(900px 520px at 15% 0%,rgba(255,255,255,.95),transparent 65%),
       radial-gradient(700px 500px at 90% 25%,rgba(176,192,240,.35),transparent 60%),
       radial-gradient(800px 500px at 40% 110%,rgba(190,205,240,.35),transparent 60%);}
-  .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:64px 40px}
-  header{text-align:center;margin-bottom:56px}
+  .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:36px 40px 56px}
+  header{text-align:center;margin-bottom:28px}
   header>*{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}
   header h1{animation-delay:.08s} header .lead{animation-delay:.16s}
   .tag{display:inline-flex;align-items:center;gap:8px;font-size:var(--f-small);font-weight:600;color:var(--ink);
@@ -38,7 +38,7 @@
 
   .grid{display:grid;grid-template-columns:minmax(0,440px);justify-content:center}
 
-  .chat{position:sticky;top:40px;display:flex;flex-direction:column;height:min(760px,calc(100vh - 80px));min-height:600px;overflow:hidden;margin:11px;border-radius:46px;
+  .chat{position:sticky;top:40px;display:flex;flex-direction:column;height:clamp(540px,calc(100vh - 270px),720px);overflow:hidden;margin:11px;border-radius:46px;
     background:#fbfcff;border:1px solid rgba(0,0,0,.25);
     box-shadow:0 0 0 10px #24305a,0 0 0 11px #46527a,0 50px 90px -30px rgba(30,42,74,.45),0 20px 40px -20px rgba(30,42,74,.25)}
   .island{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:104px;height:28px;border-radius:20px;background:#18213f;z-index:3}
@@ -122,7 +122,7 @@
 
   footer{text-align:center;font-size:var(--f-small);color:var(--dim);margin-top:56px}
 
-  @media (max-width:1180px){ .wrap{padding:56px 28px} .grid{grid-template-columns:minmax(0,440px)} :root{--f-title:46px} }
+  @media (max-width:1180px){ .wrap{padding:32px 28px 48px} .grid{grid-template-columns:minmax(0,440px)} :root{--f-title:46px} }
   @media (max-width:900px){ .chat{position:relative;top:0} .grid{grid-template-columns:minmax(0,440px)} :root{--f-title:36px} .side{padding-top:0} }
   @media (max-width:560px){
     :root{--f-title:26px;--f-lead:15px}
