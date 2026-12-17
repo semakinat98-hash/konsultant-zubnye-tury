@@ -36,7 +36,7 @@
   .nw{white-space:nowrap}
   .lead-short{display:none}
 
-  .grid{display:grid;grid-template-columns:420px minmax(0,1fr);gap:56px;align-items:start}
+  .grid{display:grid;grid-template-columns:minmax(0,440px);justify-content:center}
 
   .chat{position:sticky;top:40px;display:flex;flex-direction:column;height:min(760px,calc(100vh - 80px));min-height:600px;overflow:hidden;margin:11px;border-radius:46px;
     background:#fbfcff;border:1px solid rgba(0,0,0,.25);
@@ -64,7 +64,7 @@
   .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
   @keyframes blink{0%,60%,100%{opacity:.3}30%{opacity:1}}
   @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-  .chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:12px 14px 0;border-top:1px solid var(--line);background:#fff}
+  .chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:12px 14px 0;border-top:1px solid var(--line);background:#fff}
   .chip{font:inherit;font-size:12px;line-height:1.15;font-weight:700;color:var(--dark);background:#fff;
     border:1px solid rgba(47,69,168,.22);border-radius:12px;min-height:44px;padding:5px 3px;display:grid;place-items:center;text-align:center;
     box-shadow:0 2px 6px -3px rgba(30,42,74,.2);cursor:pointer;transition:transform .15s,background .2s,border-color .2s;hyphens:manual}
@@ -122,8 +122,8 @@
 
   footer{text-align:center;font-size:var(--f-small);color:var(--dim);margin-top:56px}
 
-  @media (max-width:1180px){ .wrap{padding:56px 28px} .grid{grid-template-columns:400px minmax(0,1fr);gap:40px} :root{--f-title:46px} }
-  @media (max-width:900px){ .chat{position:relative;top:0} .grid{grid-template-columns:1fr;max-width:520px;margin:0 auto} :root{--f-title:36px} .side{padding-top:0} }
+  @media (max-width:1180px){ .wrap{padding:56px 28px} .grid{grid-template-columns:minmax(0,440px)} :root{--f-title:46px} }
+  @media (max-width:900px){ .chat{position:relative;top:0} .grid{grid-template-columns:minmax(0,440px)} :root{--f-title:36px} .side{padding-top:0} }
   @media (max-width:560px){
     :root{--f-title:26px;--f-lead:15px}
     .wrap{padding:16px 8px 40px}
@@ -136,7 +136,7 @@
     .chat-head{padding:12px 14px}
     .msgs{padding:16px 14px}
     .chips{padding:10px 6px 0;gap:4px}
-    .chip{font-size:11px;min-height:42px;padding:3px 0;border-radius:10px}
+    .chip{font-size:12px;min-height:44px;padding:3px 2px;border-radius:10px}
     form{padding:10px 14px 16px}
     form button[type=submit]{padding:0 16px}
     .clip{width:44px}
@@ -174,33 +174,9 @@
       </form>
     </section>
 
-    <div class="side">
-      <section class="card box lead-card" aria-label="Заявка для организатора">
-        <div class="row-head"><h2>Заявка для&nbsp;организатора</h2><span class="status" id="status">Собираем</span></div>
-        <p class="hint">В&nbsp;демо заявка видна здесь <span class="nw">и&nbsp;никуда не&nbsp;отправляется</span></p>
-        <dl id="lead"></dl>
-      </section>
-
-      <section class="card box" aria-label="Данные организатора">
-        <div class="tabs" role="tablist">
-          <button class="tab on" type="button" data-pane="p-price">Цены</button>
-          <button class="tab" type="button" data-pane="p-rules">Правила поездки</button>
-        </div>
-        <div class="pane" id="p-price">
-          <table>
-            <thead><tr><th>Что делаем</th><th>Цена</th></tr></thead>
-            <tbody id="price"></tbody>
-          </table>
-          <p class="hint legend">Цены для примера. <span class="nw">Точную сумму называет врач</span> <span class="nw">по&nbsp;снимку зубов</span></p>
-        </div>
-        <div class="pane" id="p-rules" hidden>
-          <ul class="rules" id="rules"></ul>
-        </div>
-      </section>
-    </div>
   </div>
 
-  <footer>Пример условного организатора. <span class="nw">Цены и&nbsp;правила подставляются ваши</span></footer>
+  <footer>Пример условного организатора. <span class="nw">Цены и&nbsp;ответы подставляются ваши</span></footer>
 </div>
 
 <script>
@@ -229,10 +205,10 @@ const RULES = [
   ["Сбой", "Если сервис недоступен, консультант молчит и зовет организатора", "mgr"],
 ];
 /* короткая подпись кнопки → что «пишет» клиент */
-/* две строки по шесть: подпись кнопки → что «пишет» клиент */
+/* две строки по пять: подпись кнопки → что «пишет» клиент */
 const CHIPS = [
-  ["Импланты","Сколько стоит имплант?"],["Нет<br>снимка","Снимка нет"],["Виза","Нужна виза?"],["Маршрут","Как доехать до клиники?"],["Сроки","Сколько дней займет лечение?"],["Гарантия","Какая гарантия?"],
-  ["Отзывы","Есть отзывы пациентов?"],["Скидка","Сделаете скидку?"],["Перевод","Будет переводчик?"],["Жилье","Где жить во время лечения?"],["Коронки","Сколько стоят коронки?"],["Виниры","Сколько стоят виниры?"],
+  ["Цена<br>импланта","Сколько стоит имплант?"],["Нет<br>снимка","Снимка нет"],["Виза","Нужна виза?"],["Маршрут","Как доехать до клиники?"],["Сроки","Сколько дней займет лечение?"],
+  ["Гарантия","Какая гарантия?"],["Отзывы","Есть отзывы пациентов?"],["Жилье","Где жить во время лечения?"],["Коронки","Сколько стоят коронки?"],["Виниры","Сколько стоят виниры?"],
 ];
 
 /* ================= ЛОГИКА ================= */
@@ -253,10 +229,12 @@ const fresh = () => ({procs:[], snap:null, city:null, dates:null, people:null, w
 const P = id => PROCS.find(x=>x.id===id);
 
 function renderPrice(hits){
+  if(!$("price")) return;
   hits = hits || [];
   $("price").innerHTML = PROCS.map(p=>`<tr class="${hits.includes(p.id)?'hit':''}"><td>${tp(p.name)}</td><td>от&nbsp;${fmt(p.from)}</td></tr>`).join("");
 }
 function renderRules(){
+  if(!$("rules")) return;
   $("rules").innerHTML = RULES.map(([k,v,c])=>`<li class="${c||''}"><b>${k}</b><span>${tp(v)}</span></li>`).join("");
 }
 function leadRows(){
@@ -274,6 +252,7 @@ function leadRows(){
   ];
 }
 function renderLead(){
+  if(!$("lead")){ renderPrice(S.procs); return; }
   const rows = leadRows();
   $("lead").innerHTML = rows.map(([k,v,c])=>{
     const f = v && prev[k]!==v ? " flash" : "";
