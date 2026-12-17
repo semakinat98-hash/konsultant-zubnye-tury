@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Виртуальный консультант для зубных туров в Китай — демо</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f6fb; --ink:#1e2a4a; --muted:#5b6684; --dim:#8f98b0;
+    --glass:rgba(255,255,255,.72); --edge:rgba(30,42,74,.07); --line:rgba(30,42,74,.08);
+    --dark:#2f45a8;
+    --ok:#2c9a68; --ok-soft:rgba(44,154,104,.1); --warn:#2f45a8; --warn-soft:rgba(47,69,168,.08);
+    --f-title:54px; --f-lead:18px; --f-body:15px; --f-small:13px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:"Manrope",system-ui,sans-serif;font-size:var(--f-body);line-height:1.5;color:var(--ink);background:var(--bg);min-height:100vh;overflow-x:hidden;position:relative}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(900px 520px at 15% 0%,rgba(255,255,255,.95),transparent 65%),
+      radial-gradient(700px 500px at 90% 25%,rgba(176,192,240,.35),transparent 60%),
+      radial-gradient(800px 500px at 40% 110%,rgba(190,205,240,.35),transparent 60%);}
+  .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:64px 40px}
+  header{text-align:center;margin-bottom:56px}
+  header>*{animation:rise .8s cubic-bezier(.2,.7,.2,1) both}
+  header h1{animation-delay:.08s} header .lead{animation-delay:.16s}
+  .tag{display:inline-flex;align-items:center;gap:8px;font-size:var(--f-small);font-weight:600;color:var(--ink);
+    background:rgba(255,255,255,.7);border:1px solid var(--edge);padding:7px 16px;border-radius:999px;margin-bottom:24px;letter-spacing:.02em;box-shadow:0 4px 14px -6px rgba(30,42,74,.12)}
+  .tag::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--dark)}
+  h1{font-weight:700;font-size:var(--f-title);line-height:1.1;letter-spacing:-.025em;max-width:1080px;margin:0 auto}
+  .grad{color:var(--dark)}
+  .lead{font-size:var(--f-lead);color:var(--muted);margin:20px auto 0;max-width:760px}
+  .nw{white-space:nowrap}
+
+  .grid{display:grid;grid-template-columns:420px minmax(0,1fr);gap:56px;align-items:start}
+
+  .chat{position:sticky;top:40px;display:flex;flex-direction:column;height:min(760px,calc(100vh - 80px));min-height:600px;overflow:hidden;margin:11px;border-radius:46px;
+    background:#fbfcff;border:1px solid rgba(0,0,0,.25);
+    box-shadow:0 0 0 10px #24305a,0 0 0 11px #46527a,0 50px 90px -30px rgba(30,42,74,.45),0 20px 40px -20px rgba(30,42,74,.25)}
+  .island{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:104px;height:28px;border-radius:20px;background:#18213f;z-index:3}
+  .chat-head{display:flex;align-items:center;gap:12px;padding:52px 20px 16px;border-bottom:1px solid var(--line);background:#fff}
+  .ava{width:42px;height:42px;border-radius:50%;background:var(--dark);color:#fff;display:grid;place-items:center;flex:none}
+  .chat-head b{display:block;font-size:var(--f-body);font-weight:700}
+  .chat-head span{font-size:var(--f-small);color:var(--ok)}
+  .chat-head span.off{color:var(--warn)}
+  .reset{margin-left:auto;font:inherit;font-size:var(--f-small);font-weight:600;color:var(--muted);background:#eef1f8;border:1px solid var(--edge);
+    border-radius:999px;padding:7px 14px;cursor:pointer;transition:transform .15s,background .2s,color .2s}
+  .reset:hover{background:#e3e8f4;color:var(--ink)}
+  .reset:active{transform:scale(.97)}
+  .msgs{flex:1;overflow-y:auto;padding:20px 18px;display:flex;flex-direction:column;gap:10px;background:#f3f5fb;scrollbar-width:thin;scrollbar-color:rgba(0,0,0,.15) transparent}
+  .msg{max-width:86%;padding:11px 15px;border-radius:20px;font-size:var(--f-body);line-height:1.45;animation:rise .4s ease both;white-space:pre-line}
+  .msg.bot{background:#fff;border:1px solid var(--edge);border-bottom-left-radius:6px;align-self:flex-start;box-shadow:0 2px 8px -4px rgba(30,42,74,.08)}
+  .msg.me{background:var(--dark);color:#fff;border-bottom-right-radius:6px;align-self:flex-end}
+  .msg.file{display:flex;align-items:center;gap:10px}
+  .msg.file svg{flex:none}
+  .msg.note{align-self:center;background:var(--warn-soft);color:var(--dark);font-size:var(--f-small);font-weight:600;border-radius:999px;padding:6px 14px;max-width:92%;text-align:center}
+  .msg.note.ok{background:var(--ok-soft);color:#1f7350}
+  .typing{align-self:flex-start;background:#fff;border:1px solid var(--edge);border-radius:20px;padding:13px 16px;display:flex;gap:4px}
+  .typing i{width:6px;height:6px;border-radius:50%;background:#a9b1c6;animation:blink 1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes blink{0%,60%,100%{opacity:.3}30%{opacity:1}}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 5px;padding:12px 12px 0;border-top:1px solid var(--line);background:#fff}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;font:inherit;font-size:12.5px;line-height:1.3;font-weight:600;color:var(--ink);background:#eef1f8;border:1px solid var(--edge);
+    border-radius:999px;padding:6px 11px;cursor:pointer;transition:transform .15s,background .2s}
+  .chip:hover{background:#e3e8f4}
+  .chip:active{transform:scale(.96)}
+  form{display:flex;gap:8px;padding:12px 18px 26px;background:#fff}
+  form input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:12px 18px;outline:none;background:#f6f8fc;transition:border-color .2s,background .2s}
+  form input::placeholder{color:var(--dim)}
+  form input:focus{border-color:var(--dark);background:#fff}
+  .clip{flex:none;width:46px;border-radius:50%;border:1px solid var(--line);background:#f6f8fc;display:grid;place-items:center;cursor:pointer;transition:transform .15s,background .2s}
+  .clip:hover{background:#e9edf7}
+  .clip:active{transform:scale(.94)}
+  form button[type=submit]{font:inherit;font-weight:700;font-size:var(--f-body);color:#fff;background:var(--dark);border:0;border-radius:999px;padding:0 20px;cursor:pointer;transition:transform .15s,background .2s}
+  form button[type=submit]:hover{background:#263a91}
+  form button[type=submit]:active{transform:scale(.96)}
+
+  .side{display:flex;flex-direction:column;gap:24px;padding-top:11px}
+  .card{background:var(--glass);border:1px solid rgba(255,255,255,.9);border-radius:28px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 30px 60px -34px rgba(30,42,74,.3),0 8px 20px -12px rgba(30,42,74,.12)}
+  .box{padding:28px 30px}
+  .row-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+  h2{font-weight:600;font-size:var(--f-lead);letter-spacing:-.01em}
+  .status{font-size:var(--f-small);font-weight:700;padding:5px 12px;border-radius:999px;background:#edf0f8;color:var(--muted);white-space:nowrap;transition:all .3s}
+  .status.ok{background:var(--ok-soft);color:var(--ok)}
+  .status.warn{background:var(--warn-soft);color:var(--warn)}
+  .hint{font-size:var(--f-small);color:var(--dim)}
+  .lead-card{position:relative;overflow:hidden}
+  .lead-card::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,transparent,var(--dark),transparent);opacity:.7}
+  .lead-card .hint{margin-bottom:14px}
+  dl{display:grid;grid-template-columns:auto 1fr}
+  dt,dd{padding:10px 0;border-top:1px dashed rgba(30,42,74,.12);font-size:var(--f-body)}
+  dt{color:var(--muted);padding-right:18px;white-space:nowrap}
+  dd{font-weight:600;text-align:right;transition:background .6s}
+  dd.empty{color:#c3c9d8;font-weight:500}
+  dd.flash{background:linear-gradient(90deg,transparent,rgba(47,69,168,.12))}
+  dd.mgr{color:var(--warn)}
+
+  .tabs{display:flex;gap:4px;background:#e8ecf6;border-radius:999px;padding:4px;margin-bottom:16px}
+  .tab{flex:1;font:inherit;font-size:var(--f-small);font-weight:700;color:var(--muted);background:none;border:0;border-radius:999px;padding:9px 10px;cursor:pointer;transition:background .25s,color .25s,transform .15s}
+  .tab.on{background:#fff;color:var(--ink);box-shadow:0 2px 6px -2px rgba(30,42,74,.15)}
+  .tab:active{transform:scale(.97)}
+  .pane[hidden]{display:none}
+  table{width:100%;border-collapse:collapse}
+  th{font-size:var(--f-small);color:var(--dim);font-weight:600;text-align:left;padding:0 0 8px}
+  th:last-child,td:last-child{text-align:right}
+  td{font-size:var(--f-small);padding:9px 0;border-top:1px solid var(--line);transition:background .4s;color:#33405f}
+  td:first-child{font-weight:600;color:var(--ink)}
+  tr.hit td{background:rgba(47,69,168,.08)}
+  .legend{margin-top:12px}
+  .rules{list-style:none}
+  .rules li{display:grid;grid-template-columns:110px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:var(--f-small);color:#3d4866}
+  .rules li:first-child{border-top:0}
+  .rules b{font-weight:700;color:var(--ink)}
+  .rules li.mgr b{color:var(--warn)}
+
+  footer{text-align:center;font-size:var(--f-small);color:var(--dim);margin-top:56px}
+
+  @media (max-width:1180px){ .wrap{padding:56px 28px} .grid{grid-template-columns:400px minmax(0,1fr);gap:40px} :root{--f-title:46px} }
+  @media (max-width:900px){ .chat{position:relative;top:0} .grid{grid-template-columns:1fr;max-width:520px;margin:0 auto} :root{--f-title:36px} .side{padding-top:0} }
+  @media (max-width:560px){
+    :root{--f-title:28px;--f-lead:16px}
+    .wrap{padding:36px 16px 44px}
+    header{margin-bottom:32px}
+    .chat{position:relative;top:0;height:620px;min-height:0;margin:0;border-radius:28px;border:1px solid var(--edge);box-shadow:0 30px 60px -30px rgba(30,42,74,.35),0 8px 20px -12px rgba(30,42,74,.15)}
+    .island{display:none}
+    .chat-head{padding:16px}
+    .msgs{padding:16px 14px}
+    .chips{padding:10px 8px 0;gap:6px 4px}
+    .chip{padding:6px 9px;font-size:12px}
+    form{padding:10px 14px 16px}
+    form button[type=submit]{padding:0 16px}
+    .clip{width:44px}
+    .box{padding:22px 18px}
+    .msg{max-width:90%}
+    .side{gap:20px}.grid{gap:20px}
+    .rules li{grid-template-columns:92px 1fr;gap:10px}
+    footer{margin-top:36px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="tag">Виртуальный консультант · демо</div>
+    <h1>Отвечает клиентам <span class="grad nw">за&nbsp;вас</span></h1>
+    <p class="lead"><span class="nw">Рассказывает о&nbsp;поездке,</span> <span class="nw">просит снимок зубов</span> <span class="nw">и&nbsp;передает вам готовую заявку</span></p>
+  </header>
+
+  <div class="grid">
+    <section class="chat" aria-label="Чат с клиентом">
+      <div class="island"></div>
+      <div class="chat-head">
+        <div class="ava" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></div>
+        <div><b>Виртуальный консультант</b><span id="state">отвечает автоматически</span></div>
+        <button class="reset" id="reset" type="button">Заново</button>
+      </div>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+      <div class="chips" id="chips"></div>
+      <form id="form" autocomplete="off">
+        <button class="clip" id="clip" type="button" aria-label="Прикрепить снимок зубов" title="Прикрепить снимок зубов"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5b6684" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l8-8"/></svg></button>
+        <input id="inp" placeholder="Ваш вопрос" aria-label="Сообщение">
+        <button type="submit">Отправить</button>
+      </form>
+    </section>
+
+    <div class="side">
+      <section class="card box lead-card" aria-label="Заявка для организатора">
+        <div class="row-head"><h2>Заявка для&nbsp;организатора</h2><span class="status" id="status">Собираем</span></div>
+        <p class="hint">В&nbsp;демо заявка видна здесь <span class="nw">и&nbsp;никуда не&nbsp;отправляется</span></p>
+        <dl id="lead"></dl>
+      </section>
+
+      <section class="card box" aria-label="Данные организатора">
+        <div class="tabs" role="tablist">
+          <button class="tab on" type="button" data-pane="p-price">Цены</button>
+          <button class="tab" type="button" data-pane="p-rules">Правила поездки</button>
+        </div>
+        <div class="pane" id="p-price">
+          <table>
+            <thead><tr><th>Что делаем</th><th>Цена</th></tr></thead>
+            <tbody id="price"></tbody>
+          </table>
+          <p class="hint legend">Цены для примера. <span class="nw">Точную сумму называет врач</span> <span class="nw">по&nbsp;снимку зубов</span></p>
+        </div>
+        <div class="pane" id="p-rules" hidden>
+          <ul class="rules" id="rules"></ul>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer>Пример условного организатора. <span class="nw">Цены и&nbsp;правила подставляются ваши</span></footer>
+</div>
+
+<script>
+/* ================= ДАННЫЕ ОРГАНИЗАТОРА (меняются под клиента) ================= */
+const PROCS = [
+  {id:"impl", name:"Имплант с коронкой", re:/имплант/, from:45000},
+  {id:"mk",   name:"Коронка металлокерамика", re:/металлокерам|коронк/, from:8000},
+  {id:"zr",   name:"Коронка из циркония", re:/циркон|коронк/, from:15000},
+  {id:"ven",  name:"Виниры, за зуб", re:/винир/, from:15000},
+  {id:"pr",   name:"Съемный протез", re:/протез|челюст|съемн/, from:25000},
+  {id:"car",  name:"Лечение зуба, пломба", re:/кариес|пломб|лечить зуб|лечение зуб|лечени[ея] каналов|канал/, from:2500},
+  {id:"del",  name:"Удаление зуба", re:/удал|вырвать/, from:2000},
+  {id:"cl",   name:"Чистка и отбеливание", re:/чистк|отбел/, from:3000},
+];
+const TRIPS = "12 и 26 января";
+const RULES = [
+  ["Маршрут", "Встречаем в Благовещенске, вместе переправляемся в Хэйхэ"],
+  ["Документы", "Загранпаспорт. Сейчас россияне въезжают в Китай без визы"],
+  ["Сроки", "Обычно 3–5 дней, точный срок по плану лечения"],
+  ["Входит", "Переводчик, трансфер, гостиница рядом с клиникой"],
+  ["Снимок", "Панорамный снимок зубов (ОПГ) из любой клиники вашего города"],
+  ["План", "Врач клиники смотрит снимок и присылает план с ценой за 1–2 дня"],
+  ["Гарантия", "Дает клиника, условия письменно вместе с планом"],
+  ["Выезды", "Ближайшие " + TRIPS + ", можно в свои даты"],
+  ["Организатор", "Скидки, медицинские вопросы, жалобы", "mgr"],
+  ["Сбой", "Если сервис недоступен, консультант молчит и зовет организатора", "mgr"],
+];
+/* короткая подпись кнопки → что «пишет» клиент */
+const CHIPS = [["Цена импланта","Сколько стоит имплант?"],["Нет снимка","Снимка нет"],["Виза","Нужна виза?"],["Дорога","Как добраться?"],
+  ["Сроки","Сколько по времени займет?"],["Гарантия","Какая гарантия?"],["Безопасно?","Это безопасно?"],["Скидка","Сделаете скидку?"]];
+
+/* ================= ЛОГИКА ================= */
+const $ = id => document.getElementById(id);
+const NB = " ";
+function tp(x){
+  return String(x)
+    .replace(/(^|[\s(«—–\n])([а-яА-Я\u0401\u0451]{1,2}|без|для|под|над|при|про|или|что|как|его|все)\s+/g,(m,a,b)=>a+b+NB)
+    .replace(/(^|[\s(«—–\n])([а-яА-Я\u0401\u0451]{1,2}|без|для|под|над|при|про|или|что|как|его|все)\s+/g,(m,a,b)=>a+b+NB)
+    .replace(/(\d)\s+(?=(₽|дн|дня|дней|минут|января|февраля|марта|человек))/g,"$1"+NB)
+    .replace(/\s+(—|–)\s/g,NB+"$1 ")
+    .replace(/(\d)\s(?=\d{3}\b)/g,"$1 ");
+}
+const fmt = n => Math.round(n).toLocaleString("ru-RU").replace(/\s/g," ") + NB + "₽";
+
+let S, prev = {}, busy = false;
+const fresh = () => ({procs:[], snap:null, city:null, dates:null, people:null, wait:null, mgr:[], done:false, paused:false, asked:{}});
+const P = id => PROCS.find(x=>x.id===id);
+
+function renderPrice(hits){
+  hits = hits || [];
+  $("price").innerHTML = PROCS.map(p=>`<tr class="${hits.includes(p.id)?'hit':''}"><td>${tp(p.name)}</td><td>от&nbsp;${fmt(p.from)}</td></tr>`).join("");
+}
+function renderRules(){
+  $("rules").innerHTML = RULES.map(([k,v,c])=>`<li class="${c||''}"><b>${k}</b><span>${tp(v)}</span></li>`).join("");
+}
+function leadRows(){
+  const real = S.procs.filter(id=>P(id));
+  const names = real.map(id=>P(id).name.replace(", за зуб","")).join(", ") || (S.procs.length ? "уточнит организатор" : "");
+  const from = real.length ? real.map(id=>"от "+fmt(P(id).from)).join(", ") : null;
+  return [
+    ["Что сделать", names || null],
+    ["Цена", from],
+    ["Снимок", S.snap],
+    ["Город выезда", S.city],
+    ["Даты", S.dates],
+    ["Сколько человек", S.people],
+    ["Организатору", S.mgr.length ? S.mgr.join("; ") : null, "mgr"],
+  ];
+}
+function renderLead(){
+  const rows = leadRows();
+  $("lead").innerHTML = rows.map(([k,v,c])=>{
+    const f = v && prev[k]!==v ? " flash" : "";
+    return `<dt>${k}</dt><dd class="${v?'':'empty'}${f} ${v&&c?c:''}">${v?tp(v):"—"}</dd>`;
+  }).join("");
+  rows.forEach(([k,v])=>prev[k]=v);
+  setTimeout(()=>document.querySelectorAll("dd.flash").forEach(d=>d.classList.remove("flash")),900);
+  const st = $("status");
+  if(S.paused){ st.textContent="Ведет организатор"; st.className="status warn"; }
+  else if(S.done){ st.textContent="Готова"; st.className="status ok"; }
+  else if(S.mgr.length){ st.textContent="Есть вопрос"; st.className="status warn"; }
+  else { st.textContent="Собираем"; st.className="status"; }
+  $("state").textContent = S.paused ? "на паузе, в чате организатор" : "отвечает автоматически";
+  $("state").className = S.paused ? "off" : "";
+  renderPrice(S.procs);
+}
+
+function add(text, who){
+  const d = document.createElement("div");
+  d.className = "msg " + who;
+  if(who==="me file"){
+    d.innerHTML = '<svg width="34" height="26" viewBox="0 0 34 26" aria-hidden="true"><rect x="1" y="1" width="32" height="24" rx="4" fill="rgba(255,255,255,.18)" stroke="rgba(255,255,255,.6)"/><path d="M6 17c3-6 6-8 11-8s8 2 11 8" stroke="#fff" stroke-width="1.6" fill="none"/><path d="M9 15v3M12.5 13v4M16 12v5M19.5 12v5M23 13v4M26 15v3" stroke="#fff" stroke-width="1.4"/></svg><span></span>';
+    d.querySelector("span").textContent = text;
+  } else d.textContent = tp(text);
+  $("msgs").appendChild(d); $("msgs").scrollTop = $("msgs").scrollHeight;
+}
+function botSay(list){
+  busy = true;
+  const t = document.createElement("div"); t.className="typing"; t.innerHTML="<i></i><i></i><i></i>";
+  $("msgs").appendChild(t); $("msgs").scrollTop = $("msgs").scrollHeight;
+  setTimeout(()=>{ t.remove(); list.forEach(([txt,who])=>add(txt, who||"bot")); renderLead(); busy=false; }, 750);
+}
+
+const norm = s => " " + s.toLowerCase().replace(/\u0451/g,"е").replace(/\s+/g," ") + " ";
+const findProcs = t => PROCS.filter(p=>p.re.test(t) && !(p.id==="zr" && /металлокерам/.test(t) && !/циркон/.test(t)) && !(p.id==="mk" && /циркон/.test(t) && !/металлокерам/.test(t))).map(p=>p.id);
+
+const MANAGER = [
+  {re:/скидк|дешевл|уступ|торг|скинете/, why:"просит скидку", pause:true, a:"Про скидки решает организатор. Уже позвал его, он скоро ответит в этот чат"},
+  {re:/болит после|осложн|воспал|не прижил|выпал|переделать|претенз|жалоб|обман|верните|возврат/, why:"жалоба после лечения", pause:true, a:"Понимаю, это неприятно. Передал организатору, он подключится к чату и разберется вместе с клиникой"},
+];
+const MEDICAL = /диабет|беремен|аллерг|противопоказ|давлени|остеопороз|кост[ьи]|можно ли мне|разрежен|наркоз|анестез|сколько имплант|какой имплант|что лучше/;
+const FAQ = [
+  {re:/виз|паспорт|документ/, a:"Нужен загранпаспорт. Сейчас россияне въезжают в Китай без визы, оформлять ничего не нужно"},
+  {re:/добрат|доехать|дорог[ау]|попасть|благовещ|переправ|граница|как ехать/, a:"Вы приезжаете в Благовещенск, мы встречаем и вместе переправляемся в Хэйхэ, это около 40 минут. Дальше трансфер до гостиницы и клиники"},
+  {re:/сколько дней|сколько времени|за сколько|какой срок|надолго|сколько ехать|сколько по времени/, a:"Обычно 3–5 дней. Точный срок врач назовет по снимку вместе с планом лечения"},
+  {re:/переводчик|язык|китайск|не говорю/, a:"Переводчик с вами все время: на границе, в клинике и в гостинице. Его работа входит в организацию"},
+  {re:/жил|гостиниц|отел|проживан|ночев/, a:"Селим в гостиницу рядом с клиникой, проживание входит в организацию"},
+  {re:/валют|юан|чем платить|карт[аоуы]|оплат|наличн/, a:"Лечение оплачивается в клинике по плану. Как удобнее платить и сколько взять наличными, организатор расскажет перед поездкой"},
+  {re:/гаранти/, a:"Гарантию дает клиника. Ее условия придут письменно вместе с планом лечения, до поездки"},
+  {re:/безопас|довер|страшно|боюсь|опасно|лиценз|отзыв|качеств/, a:"Понимаю, вопрос важный. Пришлем лицензию клиники и видеоотзывы пациентов. План лечения и цену вы увидите заранее, до поездки, и спокойно решите"},
+  {re:/ближайш|когда (выезд|едете|поездк|группа)|групп|даты поезд/, a:"Ближайшие выезды из Благовещенска: " + TRIPS + ". Можно поехать и в свои даты"},
+];
+
+function reply(raw){
+  const t = norm(raw), out = [];
+
+  for(const m of MANAGER) if(m.re.test(t)){
+    if(!S.mgr.includes(m.why)) S.mgr.push(m.why);
+    S.paused = true; S.wait = null;
+    out.push([m.a]); out.push(["Организатор в чате, консультант на паузе","note"]);
+    return out;
+  }
+  if(MEDICAL.test(t)){
+    const q = "вопрос врачу «"+raw.trim().replace(/[?]+$/,"")+"»";
+    if(!S.mgr.includes(q)) S.mgr.push(q);
+    out.push(["Это вопрос к врачу, гадать не буду. Передал его организатору, он уточнит у врача клиники и ответит вам здесь"]);
+    return out.concat(nextStep(true));
+  }
+
+  if(/^ ?(привет|здравствуй\S*|добрый (день|вечер)|доброе утро|хай)[ !.,]*$/.test(t)){
+    out.push(["Здравствуйте!"]); return out.concat(nextStep(true));
+  }
+
+  /* снимок */
+  if(/снимк?а? (нет|не делал)|нет снимк|без снимк|что за снимок|какой снимок|где (сделать|взять) снимок|опг/.test(t)){
+    if(!S.snap) S.snap = "нет, сделает";
+    out.push(["Нужен панорамный снимок зубов, он называется ОПГ. Его делают в любой стоматологии или диагностическом центре вашего города минут за 10. Когда будет готов, сфотографируйте его и пришлите сюда"]);
+    return out.concat(nextStep(true));
+  }
+  if(/снимок есть|есть снимок|снимок готов|сделал(а)? снимок/.test(t)){
+    out.push(["Отлично! Нажмите на скрепку внизу и пришлите фото снимка, можно сфотографировать экран"]);
+    return out;
+  }
+
+  /* процедуры и цены */
+  const found = findProcs(t);
+  found.forEach(id=>{ if(!S.procs.includes(id)) S.procs.push(id); });
+  const askPrice = /стоит|цен[аыу]|почем|прайс|стоимост|сколько (будет|выйдет|за)/.test(t) && !FAQ.some(f=>f.re.test(t));
+  if(found.length){
+    out.push([found.map(id=>`${P(id).name} — от ${fmt(P(id).from)}`).join("\n") + "\nТочную цену врач клиники назовет по снимку зубов"]);
+    S.wait = null;
+  } else if(askPrice){
+    out.push(["Цены для примера:\n" + PROCS.slice(0,5).map(p=>`${p.name} — от ${fmt(p.from)}`).join("\n") + "\nТочную цену врач назовет по снимку. Что хотите сделать?"]);
+    return out;
+  }
+
+  /* сколько человек */
+  const ppl = t.match(/вдвоем|с мужем|с женой|с мамой|с подругой|(\d) человек/);
+  if(ppl){ S.people = ppl[1] ? ppl[1]+" человека" : "2 человека"; }
+
+  /* вопросы о поездке */
+  const faq = FAQ.filter(f=>f.re.test(t));
+  faq.forEach(f=>out.push([f.a]));
+  if(faq.length){ return out.concat(nextStep(true)); }
+
+  /* ответы на вопросы консультанта */
+  if(!found.length && !ppl && S.wait){
+    const v = raw.trim().replace(/[.!]+$/,"");
+    if(S.wait==="city"){ S.city = v[0].toUpperCase()+v.slice(1); }
+    else if(S.wait==="dates"){ S.dates = v; }
+    else if(S.wait==="proc"){ S.mgr.push("пожелание «"+v+"»"); S.procs.push("_free"); }
+    S.wait = null;
+  } else if(!found.length && !ppl && !out.length){
+    out.push(["Подскажу по ценам и поездке. Что хотите сделать с зубами? Например: имплант, коронки, виниры или лечение"]);
+    S.wait = "proc";
+    return out;
+  }
+  return out.concat(nextStep());
+}
+
+/* следующий вопрос, пока заявка не собрана */
+function nextStep(quiet){
+  const out = [];
+  if(!S.procs.length){
+    out.push(["Что хотите сделать с зубами? Например: имплант, коронки, виниры или лечение"]);
+    S.wait = "proc"; return out;
+  }
+  if(!S.snap){
+    out.push(["Есть панорамный снимок зубов? Пришлите фото сюда, нажав на скрепку внизу. Врач клиники составит по нему план и назовет точную цену"]);
+    S.wait = null; return out;
+  }
+  if(!S.city){
+    out.push(["Из какого города поедете?"]);
+    S.wait = "city"; return out;
+  }
+  if(!S.dates){
+    out.push(["Когда удобно поехать? Ближайшие выезды из Благовещенска: " + TRIPS + ", можно и в свои даты"]);
+    S.wait = "dates"; return out;
+  }
+  if(!S.done){
+    S.done = true; S.wait = null;
+    out.push([S.snap==="прислал фото" ?
+      "Отлично, все записал. Передал заявку и снимок организатору: врач клиники составит план, и организатор пришлет его с ценой в этот чат за 1–2 дня" :
+      "Отлично, все записал и передал организатору. Как сделаете снимок, пришлите его сюда, и врач составит план лечения с ценой"]);
+    out.push(["Заявка передана организатору","note ok"]);
+  } else if(!quiet){
+    out.push(["Заявку обновил и передал организатору"]);
+  }
+  return out;
+}
+
+function send(text){
+  text = text.trim(); if(!text || busy) return;
+  add(text, "me");
+  if(S.paused) return;
+  botSay(reply(text));
+}
+function sendSnap(){
+  if(busy) return;
+  add("Снимок зубов.jpg", "me file");
+  if(S.paused) return;
+  S.snap = "прислал фото";
+  botSay([["Снимок получил, спасибо! Передам его врачу клиники вместе с заявкой. План лечения и точную цену организатор пришлет сюда за 1–2 дня"]].concat(nextStep()));
+}
+function start(){
+  S = fresh(); prev = {};
+  $("msgs").innerHTML = "";
+  renderLead();
+  add("Здравствуйте! Я виртуальный консультант. Расскажу о поездке на лечение зубов в Китай и подскажу цены. Что хотите сделать?","bot");
+  S.wait = "proc";
+}
+
+$("chips").innerHTML = CHIPS.map(([l,t])=>`<button class="chip" type="button" data-t="${t}">${l}</button>`).join("");
+$("chips").addEventListener("click", e=>{
+  const b = e.target.closest(".chip"); if(b) send(b.dataset.t);
+});
+$("clip").addEventListener("click", sendSnap);
+$("form").addEventListener("submit", e=>{ e.preventDefault(); send($("inp").value); $("inp").value=""; });
+$("reset").addEventListener("click", start);
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on", x===b));
+  document.querySelectorAll(".pane").forEach(x=>x.hidden = x.id!==b.dataset.pane);
+}));
+renderRules();
+start();
+</script>
+</body>
+</html>
